@@ -39,7 +39,7 @@ test("modifier ingredients remain in the lower rows like the reference screen", 
   assert.ok(app.includes("for (let i = 0; i < 10; i += 1)"), "Expected five blank rows above five ingredient rows");
 });
 
-test("all placed menu items fit in the 11 by 5 grid and have unique coordinates per category", () => {
+test("all placed menu items fit in the 12 by 5 grid and have unique coordinates per category", () => {
   const mainMatch = app.match(/const mainItems = \[([\s\S]*?)\n  \];/);
   assert.ok(mainMatch, "mainItems array not found");
   const categoryMatch = app.match(/const menuByCategory = \{([\s\S]*?)\n  \};/);
@@ -68,6 +68,10 @@ test("every practice order expected item exists in a configured menu category", 
   const expectedNames = [...expectedBlock[1].matchAll(/name:\s*"([^"]+)"/g)].map(match => match[1]);
   assert.ok(expectedNames.length > 0, "No expected menu items found in scenarios");
   for (const name of expectedNames) assert.ok(configured.has(name), "Scenario references missing item: " + name);
+});
+
+test("all register buttons bind through a collection selector", () => {
+  assert.ok(app.includes('$(".pos-nav-button, .footer-actions button, .ticket-scroll-controls button").forEach'));
 });
 
 test("every register action has a handler", () => {
