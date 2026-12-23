@@ -1,0 +1,84 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const [html, css, app, landscapeScript] = await Promise.all([
+  readFile(resolve(root, "index.html"), "utf8"),
+  readFile(resolve(root, "styles.css"), "utf8"),
+  readFile(resolve(root, "app.js"), "utf8"),
+  readFile(resolve(root, "scripts/set-ios-landscape.py"), "utf8")
+]);
+
+test("app has exactly the two requested top-level tabs", () => {
+  const tabs = [...html.matchAll(/class="app-tab[^"]*" data-tab="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(tabs, ["orders", "register"]);
+});
+
+test("register keeps the reference screen's four main work areas", () => {
+  for (const marker of ['class="ticket-panel"', 'class="category-rail"', 'class="menu-area"', 'class="modifier-panel"']) {
+    assert.ok(html.includes(marker), "Missing register area: " + marker);
+  }
+  assert.ok(html.indexOf('class="ticket-panel"') < html.indexOf('class="category-rail"'));
+  assert.ok(html.indexOf('class="category-rail"') < html.indexOf('class="menu-area"'));
+  assert.ok(html.indexOf('class="menu-area"') < html.indexOf('class="modifier-panel"'));
+});
+
+test("register grid geometry fits the intended row and column counts", () => {
+  assert.match(css, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /grid-template-rows:\s*repeat\(11,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /grid-template-rows:\s*repeat\(8,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /grid-template-columns:\s*repeat\(15,\s*minmax\(0,1fr\)\)/);
+  assert.match(css, /grid-template-columns:\s*minmax\(150px,\s*2\.85fr\) minmax\(62px,\s*\.97fr\) minmax\(270px,\s*4\.45fr\) minmax\(100px,\s*1\.73fr\)/);
+});
+
+test("all placed menu items fit in the 11 by 5 grid and have unique coordinates per category", () => {
+  const mainMatch = app.match(/const mainItems = \[([\s\S]*?)\n  \];/);
+  assert.ok(mainMatch, "mainItems array not found");
+  const categoryMatch = app.match(/const menuByCategory = \{([\s\S]*?)\n  \};/);
+  assert.ok(categoryMatch, "menuByCategory object not found");
+  const arrays = [mainMatch[1], ...[...categoryMatch[1].matchAll(/"[^"]+":\s*\[([\s\S]*?)\]/g)].map(match => match[1])];
+  assert.ok(arrays.length >= 5, "Expected the main menu and category-specific layouts");
+  for (const arraySource of arrays) {
+    const placements = [...arraySource.matchAll(/\["([^"]+)",\s*(\d+),\s*(\d+),\s*"[^"]+",\s*"[^"]+"\]/g)];
+    const used = new Set();
+    for (const placement of placements) {
+      const [, name, row, column] = placement;
+      const r = Number(row), c = Number(column);
+      assert.ok(r >= 1 && r <= 11, name + " has invalid menu row " + r);
+      assert.ok(c >= 1 && c <= 5, name + " has invalid menu column " + c);
+      const position = r + ":" + c;
+      assert.ok(!used.has(position), "Two items overlap at " + position);
+      used.add(position);
+    }
+  }
+});
+
+test("every practice order expected item exists in a configured menu category", () => {
+  const configured = new Set([...app.matchAll(/\["([^"]+)",\s*\d+,\s*\d+,\s*"[^"]+",\s*"[^"]+"\]/g)].map(match => match[1]));
+  const expectedBlock = app.match(/const scenarios = \[([\s\S]*?)\n  \];/);
+  assert.ok(expectedBlock, "Practice scenarios not found");
+  const expectedNames = [...expectedBlock[1].matchAll(/name:\s*"([^"]+)"/g)].map(match => match[1]);
+  assert.ok(expectedNames.length > 0, "No expected menu items found in scenarios");
+  for (const name of expectedNames) assert.ok(configured.has(name), "Scenario references missing item: " + name);
+});
+
+test("every register action has a handler", () => {
+  const htmlActions = new Set([...html.matchAll(/data-action="([^"]+)"/g)].map(match => match[1]));
+  const handledActions = new Set([...app.matchAll(/case "([^"]+)":/g)].map(match => match[1]));
+  for (const action of htmlActions) assert.ok(handledActions.has(action), "No handler for action: " + action);
+});
+
+test("landscape instruction and native orientation settings agree", () => {
+  assert.ok(html.includes('id="rotateNotice"'));
+  assert.match(css, /@media \(orientation:\s*portrait\)/);
+  assert.ok(landscapeScript.includes("UIInterfaceOrientationLandscapeLeft"));
+  assert.ok(landscapeScript.includes("UIInterfaceOrientationLandscapeRight"));
+});
+
+test("scoring engine is wired into the register app", () => {
+  assert.ok(app.startsWith('import { scoreOrder as calculateOrderScore }'));
+  assert.ok(app.includes("calculateOrderScore(scenario.expected, state.order)"));
+});
