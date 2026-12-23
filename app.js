@@ -294,6 +294,8 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
         const button = document.createElement("button");
         button.type = "button";
         button.className = "ticket-line" + (state.selectedLineId === line.id ? " selected" : "");
+        button.dataset.lineId = line.id;
+        button.dataset.lineName = line.name;
         button.innerHTML = `<span class="ticket-line-main"><span class="ticket-line-name">${escapeHtml(line.name)}</span><span class="ticket-line-mods">${line.modifiers.length ? escapeHtml(line.modifiers.join(" · ")) : ""}</span></span><span class="ticket-line-qty">×${line.qty}</span>`;
         button.addEventListener("click", () => {
           state.selectedLineId = line.id;
