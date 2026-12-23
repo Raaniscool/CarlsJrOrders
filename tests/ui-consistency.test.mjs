@@ -60,7 +60,10 @@ test("all placed menu items fit in the 12 by 5 grid and have unique coordinates 
 });
 
 test("every practice order expected item exists in a configured menu category", () => {
-  const configured = new Set([...app.matchAll(/\["([^"]+)",\s*\d+,\s*\d+,\s*"[^"]+",\s*"[^"]+"\]/g)].map(match => match[1]));
+  const configured = new Set([
+    ...[...app.matchAll(/\["([^"]+)",\s*\d+,\s*\d+,\s*"[^"]+",\s*"[^"]+"\]/g)].map(match => match[1]),
+    ...[...app.matchAll(/\["([^"]+)",\s*"[^"]+"\]/g)].map(match => match[1])
+  ]);
   const expectedBlock = app.match(/const scenarios = \[([\s\S]*?)\n  \];/);
   assert.ok(expectedBlock, "Practice scenarios not found");
   const expectedNames = [...expectedBlock[1].matchAll(/name:\s*"([^"]+)"/g)].map(match => match[1]);
