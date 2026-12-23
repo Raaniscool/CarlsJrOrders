@@ -70,6 +70,10 @@
                 <div class="ticket-subtitle"><strong>New Order <span id="ticketNumber">#001</span></strong><small id="registerMessage">Ready for order entry</small></div>
               </div>
               <div class="ticket-lines" id="ticketLines" aria-live="polite"></div>
+              <div class="ticket-scroll-controls">
+                <button data-action="scroll-ticket-up" type="button" aria-label="Scroll order up">⌃</button>
+                <button data-action="scroll-ticket-down" type="button" aria-label="Scroll order down">⌄</button>
+              </div>
               <div class="ticket-totals">
                 <div><span>Subtotal:</span><b id="subtotal">$0.00</b></div>
                 <div><span>Tax:</span><b id="tax">$0.00</b></div>
@@ -114,6 +118,11 @@
               <button data-action="total" class="total-action" type="button"><span>$</span><b>Total</b></button>
             </div>
           </footer>
+          <div class="pos-statusbar">
+            <span>1 Front Line (P) - Online · Lane: Counter · Destination: <b id="destinationLabel">Dine In</b></span>
+            <span>Training session · No live POS connection</span>
+            <span>Layout reference 5.0.15250</span>
+          </div>
         </div>
       </section>
     </main>
