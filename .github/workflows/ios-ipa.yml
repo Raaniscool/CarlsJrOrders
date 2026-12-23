@@ -1,4 +1,5 @@
 name: Build Carl's Jr. Orders iOS IPA
+# Public repository build run: source is publicly visible.
 
 on:
   workflow_dispatch:
