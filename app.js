@@ -342,6 +342,10 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       setMessage("Select an item in the order before adding modifiers.");
       return;
     }
+    if (!["burger","chicken","combo"].includes(line.type)) {
+      setMessage("Topping modifiers are only available for burgers, sandwiches, and chicken items.");
+      return;
+    }
     if (name === "Modifiers") {
       openEditDialog(line);
       return;
@@ -467,7 +471,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }}
     ] : [
       {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }},
-      {label:"New order",kind:"primary",action:() => { closeModal(); state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.orderCounter++; state.orderSent=false; renderTicket(); setMessage("Ready for the next order."); showTab("register"); }}
+      {label:"New order",kind:"primary",action:() => { closeModal(); state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.orderCounter++; state.orderSent=false; state.nextQuantity=1; state.quantityArmed=false; state.modifierMode=""; renderModifiers(); renderTicket(); setMessage("Ready for the next order."); showTab("register"); }}
     ];
     showModal("Order sent · " + result.score + "%", `
       <div class="score-big">${result.score}<small>%</small></div>
@@ -555,7 +559,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       case "split": infoModal("Split Order","Order splitting is reserved for a later training milestone."); break;
       case "cancel": showModal("Cancel order?", "<p>This clears the current practice ticket. It will not affect a real order.</p>", [
         {label:"Keep order",kind:"secondary",action:closeModal},
-        {label:"Cancel ticket",kind:"primary",action:() => { state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; closeModal(); renderTicket(); setMessage("Practice ticket cancelled."); }}
+        {label:"Cancel ticket",kind:"primary",action:() => { state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.nextQuantity=1; state.quantityArmed=false; state.modifierMode=""; closeModal(); renderModifiers(); renderTicket(); setMessage("Practice ticket cancelled."); }}
       ]); break;
       case "vehicle": infoModal("Vehicle Info","Vehicle details are not needed for this first register prototype."); break;
       case "claim-ocb1": infoModal("Claim OCB 1","This store-specific control is visible in your photo but its workflow is not yet known."); break;
