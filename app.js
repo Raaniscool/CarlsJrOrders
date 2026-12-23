@@ -351,38 +351,51 @@
     renderTicket();
   }
   function openEditDialog(line) {
-    const options = modifierNames.filter(x => x !== "Modifiers").map(name => {
-      const checked = line.modifiers.some(mod => mod.endsWith(name));
-      return `<label class="check-row"><input type="checkbox" data-edit-mod="${escapeAttr(name)}" ${checked ? "checked" : ""}> ${escapeHtml(name)}</label>`;
-    }).join("");
-    showModal("Edit " + line.name, `<p>Toggle the modifiers for the selected order line.</p><div class="edit-mod-list">${options}</div>`, [
+    const ingredientOptions = modifierNames.filter(name => name !== "Modifiers")
+      .map(name => `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`).join("");
+    showModal("Edit " + line.name, `
+      <p>Choose a modifier mode and ingredient. Saving toggles that exact modifier on this order line.</p>
+      <label>Modifier mode</label>
+      <select id="editMode"><option value="">Standard</option><option>Extra</option><option>Light</option><option>Only</option></select>
+      <label>Ingredient / modifier</label>
+      <select id="editIngredient">${ingredientOptions}</select>
+      <p>Current: ${escapeHtml(line.modifiers.join(", ") || "No modifiers")}</p>
+    `, [
       {label:"Cancel",kind:"secondary",action:closeModal},
-      {label:"Save changes",kind:"primary",action:() => {
-        const selected = $$("[data-edit-mod]:checked").map(input => input.dataset.editMod);
-        line.modifiers = selected;
-        closeModal(); renderTicket(); setMessage("Updated " + line.name);
+      {label:"Apply",kind:"primary",action:() => {
+        const mode = $("#editMode").value;
+        const ingredient = $("#editIngredient").value;
+        const modifier = (mode ? mode + " " : "") + ingredient;
+        const index = line.modifiers.indexOf(modifier);
+        if (index >= 0) line.modifiers.splice(index,1);
+        else line.modifiers.push(modifier);
+        closeModal(); renderTicket(); setMessage((index >= 0 ? "Removed " : "Added ") + modifier);
       }}
     ]);
   }
   function openComboBuilder() {
-    if (state.order.length < 2) {
-      setMessage("Add a sandwich, side, and drink first, then use Make Combo.");
+    const mains = state.order.filter(line => ["burger","chicken"].includes(line.type));
+    const sides = state.order.filter(line => line.type === "side");
+    const drinks = state.order.filter(line => line.type === "drink");
+    if (!mains.length || !sides.length || !drinks.length) {
+      setMessage("Add a main item, a side, and a drink before using Make Combo.");
       return;
     }
-    const options = state.order.map(line => `<option value="${line.id}">${escapeHtml(line.name)} ×${line.qty}</option>`).join("");
+    const optionList = lines => lines.map(line => `<option value="${line.id}">${escapeHtml(line.name)} ×${line.qty}</option>`).join("");
     showModal("Make Combo", `
-      <p>Select the items already in the order that should be grouped into a combo. This is a training approximation of the PAR Make Combo workflow.</p>
-      <label>Sandwich / main item</label><select id="comboMain">${options}</select>
-      <label>Side</label><select id="comboSide">${options}</select>
-      <label>Drink</label><select id="comboDrink">${options}</select>
+      <p>Choose one main item, one side, and one drink from the current ticket. This recreates the manual combo-grouping flow for practice.</p>
+      <label>Main item</label><select id="comboMain">${optionList(mains)}</select>
+      <label>Side</label><select id="comboSide">${optionList(sides)}</select>
+      <label>Drink</label><select id="comboDrink">${optionList(drinks)}</select>
     `, [
       {label:"Cancel",kind:"secondary",action:closeModal},
       {label:"Create combo",kind:"primary",action:() => {
         const ids = [$("#comboMain").value,$("#comboSide").value,$("#comboDrink").value];
-        if (new Set(ids).size !== 3) { setMessage("Choose three different order lines."); return; }
         const chosen = ids.map(id => state.order.find(line => line.id === id));
-        if (chosen.some(x => !x)) return;
-        const combo = {id:uid(),name:"Combo (" + chosen.map(x=>x.name).join(" + ") + ")",type:"combo",qty:1,modifiers:[],parts:chosen.map(x=>x.name)};
+        if (chosen.some(line => !line) || new Set(ids).size !== 3) {
+          setMessage("Choose three different order lines."); return;
+        }
+        const combo = {id:uid(),name:"Combo (" + chosen.map(line => line.name).join(" + ") + ")",type:"combo",qty:1,modifiers:[],parts:chosen.map(line => line.name)};
         state.order = state.order.filter(line => !ids.includes(line.id));
         state.order.push(combo);
         state.selectedLineId = combo.id;
@@ -430,6 +443,13 @@
       persistCompleted();
     }
     state.orderSent = true;
+    const actions = state.mode === "rush" ? [
+      {label:"Next customer",kind:"primary",action:startNextRushOrder},
+      {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }}
+    ] : [
+      {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }},
+      {label:"New order",kind:"primary",action:() => { closeModal(); state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.orderCounter++; state.orderSent=false; renderTicket(); setMessage("Ready for the next order."); showTab("register"); }}
+    ];
     showModal("Order sent · " + result.score + "%", `
       <div class="score-big">${result.score}<small>%</small></div>
       <p>${result.correct} of ${result.total} expected item/modifier checks matched.</p>
@@ -437,11 +457,24 @@
       <div class="result-row"><span>Order accuracy</span><strong>${result.score}%</strong></div>
       <div class="result-row"><span>Items entered</span><strong>${state.order.length} lines</strong></div>
       <p class="muted-copy">${result.feedback}</p>
-    `, [
-      {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }},
-      {label:"New order",kind:"primary",action:() => { closeModal(); state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.orderCounter++; state.orderSent=false; renderTicket(); setMessage("Ready for the next order."); showTab("register"); }}
-    ]);
+    `, actions);
     renderOrders();
+  }
+  function startNextRushOrder() {
+    const currentIndex = scenarios.findIndex(scenario => scenario.id === state.selectedScenario);
+    state.selectedScenario = scenarios[(currentIndex + 1) % scenarios.length].id;
+    state.order = [];
+    state.selectedLineId = null;
+    state.orderCounter++;
+    state.currentScenarioStart = Date.now();
+    state.orderSent = false;
+    state.nextQuantity = 1;
+    state.quantityArmed = false;
+    state.modifierMode = "";
+    closeModal();
+    renderOrders();
+    setMessage("Next customer: " + selectedScenario().description);
+    showTab("register");
   }
   function scoreOrder(scenario) {
     const actual = [];
