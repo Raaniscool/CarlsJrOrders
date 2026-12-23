@@ -212,3 +212,14 @@ button { touch-action: manipulation; }
   .footer-actions button { flex-basis: 64px; min-width: 64px; }
   .footer-actions button b { font-size: 9px; }
 }
+
+/* Final cascade overrides: keep action buttons wide enough to read on phones. */
+.footer-actions { display: flex; overflow-x: auto; overflow-y: hidden; }
+.footer-actions button { flex: 0 0 66px; min-width: 66px; }
+.footer-actions button b { display: block; max-width: 100%; font-size: 9px; line-height: 1.1; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.menu-tile { padding: 5px; text-overflow: clip; white-space: normal; }
+@media (max-width: 900px) and (orientation: landscape) {
+  .pos-main { grid-template-columns: minmax(138px, 2.6fr) minmax(68px, 1fr) minmax(250px, 4.5fr) minmax(104px, 1.9fr); }
+  .menu-grid { grid-template-columns: repeat(3, minmax(0,1fr)); grid-auto-rows: minmax(58px, auto); }
+  .footer-actions button { flex-basis: 70px; min-width: 70px; }
+}
