@@ -116,7 +116,7 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .modifier-modes { flex: 0 0 12%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
 .modifier-modes button { border: 1px solid #8795a8; border-radius: 3px; background: linear-gradient(#e6edf3, #acbdd0); color: #27364b; font-size: clamp(7px, .8vw, 11px); font-weight: 850; padding: 1px; }
 .modifier-modes button.active { background: #e6c35b; border-color: #fff0a8; }
-.modifier-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: repeat(5, minmax(0,1fr)); gap: 2px; }
+.modifier-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: repeat(9, minmax(0,1fr)); gap: 2px; }
 .modifier-button { min-width: 0; border: 1px solid #9eacbc; border-radius: 3px; background: linear-gradient(145deg, #edf1ed, #c2d2e2); color: #35445a; font-size: clamp(6px, .72vw, 10px); font-weight: 700; padding: 2px; overflow-wrap: anywhere; }
 .modifier-button.active { background: #e6c55e; border-color: #fff0ab; }
 .pos-footer { height: clamp(43px, 9vh, 62px); min-height: 43px; display: flex; align-items: stretch; background: #111a2a; border-top: 1px solid #4c5a72; gap: 3px; padding: 2px; }
@@ -186,3 +186,5 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .footer-left-note { display: none !important; }
 .footer-actions { width: 100%; }
 button { touch-action: manipulation; }
+
+.modifier-blank { min-width: 0; border: 1px solid #61718a; border-radius: 3px; background: linear-gradient(145deg, #43536c, #27364e); }
