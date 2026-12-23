@@ -5,13 +5,13 @@ A landscape-first cashier practice simulator for learning the PAR-style register
 ## First prototype
 
 - Two main tabs: **Orders** and **Register**.
-- Register layout follows the reference screen: order ticket at left, category rail beside it, five-column item grid in the center, modifiers on the far right, top navigation, and a full-width bottom action strip.
+- Register layout follows the reference screen: order ticket at left, category rail beside it, five-column, twelve-row item grid in the center, modifiers on the far right, top navigation, and a full-width bottom action strip.
 - Menu/category button labels are seeded from the supplied register photo.
 - Practice scenarios include Famous Star, Western Bacon, Big Carl, chicken, sides, drinks, and a modifier exercise.
 - Ticket lines can be selected, repeated, deleted, edited, and given a quantity.
 - Modifier modes (Extra, Light, Only) and ingredient buttons are interactive.
 - Make Combo groups one main item, one side, and one drink already on the ticket.
-- Rush Hour advances to the next customer after each submitted order.
+- Rush Hour advances to the next customer after each submitted order and reports whether the time target was met.
 - The 15-button footer mirrors the main action controls visible in the reference photo.
 - Sending an order scores it against the selected practice request.
 - Completion history is saved locally in the browser.
