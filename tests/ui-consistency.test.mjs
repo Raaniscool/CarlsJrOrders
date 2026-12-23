@@ -98,3 +98,12 @@ test("scoring engine is wired into the register app", () => {
   assert.ok(app.startsWith('import { scoreOrder as calculateOrderScore }'));
   assert.ok(app.includes("calculateOrderScore(scenario.expected, state.order)"));
 });
+
+test("Capacitor build includes every local module imported by the app", () => {
+  const buildScriptPath = resolve(root, "scripts/build-web.mjs");
+  return readFile(buildScriptPath, "utf8").then(buildScript => {
+    assert.ok(app.includes('./simulator/order-engine.js'));
+    assert.ok(buildScript.includes('simulator/order-engine.js'));
+    assert.ok(buildScript.includes('resolve(output, "simulator")'));
+  });
+});
