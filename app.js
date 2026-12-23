@@ -119,21 +119,21 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
   const scenarios = [
     {
       id: "014", title: "Famous Star order", level: "Starter", time: "No time limit",
-      description: "A customer wants a Famous Star Menu, 6 Pc Jalapeno Poppers, and a Vanilla Shake.",
-      hint: "The Famous Star Menu is in the burger menu area. The poppers are in Side & Other, and the shake is in the drink buttons.",
-      expected: [{name:"Famous Star Menu",qty:1},{name:"6 Pc Jalapeno Poppers",qty:1},{name:"Vanilla Shake",qty:1}]
+      description: "A customer wants a Famous Star, 6 Pc Jalapeno Poppers, and a Vanilla Shake.",
+      hint: "Open Famous Star Menu to find the actual burger button. The poppers are in Side & Other, and the shake is in the drink buttons.",
+      expected: [{name:"Famous Star",qty:1},{name:"6 Pc Jalapeno Poppers",qty:1},{name:"Vanilla Shake",qty:1}]
     },
     {
       id: "015", title: "Western Bacon order", level: "Starter", time: "No time limit",
-      description: "Ring in one Western Bacon Menu, one Waffle Fries, and one Large Beverage.",
-      hint: "Look for Western Bacon Menu near the top-left of the item grid.",
-      expected: [{name:"Western Bacon Menu",qty:1},{name:"Waffle Fries",qty:1},{name:"Large Beverage",qty:1}]
+      description: "Ring in one Western Bacon Cheeseburger, one Waffle Fries, and one Large Beverage.",
+      hint: "Open Western Bacon Menu, then select the Western Bacon Cheeseburger product.",
+      expected: [{name:"Western Bacon Cheeseburger",qty:1},{name:"Waffle Fries",qty:1},{name:"Large Beverage",qty:1}]
     },
     {
       id: "016", title: "Two Big Carls", level: "Intermediate", time: "Target: 45 sec",
-      description: "The customer orders two Big Carl Menus and one 9 Pc Jalapeno Poppers.",
-      hint: "Use the Quantity button before selecting Big Carl Menu, then add the poppers.",
-      expected: [{name:"Big Carl Menu",qty:2},{name:"9 Pc Jalapeno Poppers",qty:1}]
+      description: "The customer orders two Double Big Carls and one 9 Pc Jalapeno Poppers.",
+      hint: "Open Big Carl Menu, arm Quantity for two, then select Double Big Carl and add the poppers.",
+      expected: [{name:"Double Big Carl",qty:2},{name:"9 Pc Jalapeno Poppers",qty:1}]
     },
     {
       id: "017", title: "Chicken and sides", level: "Intermediate", time: "Target: 50 sec",
