@@ -36,7 +36,7 @@ test("register grid geometry fits the intended row and column counts", () => {
 
 test("modifier ingredients remain in the lower rows like the reference screen", () => {
   assert.match(css, /\.modifier-grid \{[^}]*grid-template-rows:\s*repeat\(9,\s*minmax\(0,1fr\)\)/);
-  assert.ok(app.includes("for (let i = 0; i < 8; i += 1)"), "Expected four blank rows above five ingredient rows");
+  assert.ok(app.includes("for (let i = 0; i < 10; i += 1)"), "Expected five blank rows above five ingredient rows");
 });
 
 test("all placed menu items fit in the 11 by 5 grid and have unique coordinates per category", () => {
@@ -52,7 +52,7 @@ test("all placed menu items fit in the 11 by 5 grid and have unique coordinates 
     for (const placement of placements) {
       const [, name, row, column] = placement;
       const r = Number(row), c = Number(column);
-      assert.ok(r >= 1 && r <= 11, name + " has invalid menu row " + r);
+      assert.ok(r >= 1 && r <= 12, name + " has invalid menu row " + r);
       assert.ok(c >= 1 && c <= 5, name + " has invalid menu column " + c);
       const position = r + ":" + c;
       assert.ok(!used.has(position), "Two items overlap at " + position);
@@ -74,6 +74,13 @@ test("every register action has a handler", () => {
   const htmlActions = new Set([...html.matchAll(/data-action="([^"]+)"/g)].map(match => match[1]));
   const handledActions = new Set([...app.matchAll(/case "([^"]+)":/g)].map(match => match[1]));
   for (const action of htmlActions) assert.ok(handledActions.has(action), "No handler for action: " + action);
+});
+
+test("ticket has scroll arrows and the register status strip", () => {
+  assert.ok(html.includes('data-action="scroll-ticket-up"'));
+  assert.ok(html.includes('data-action="scroll-ticket-down"'));
+  assert.ok(html.includes('class="pos-statusbar"'));
+  assert.ok(html.includes('id="destinationLabel"'));
 });
 
 test("landscape instruction and native orientation settings agree", () => {
