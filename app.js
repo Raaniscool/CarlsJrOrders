@@ -104,7 +104,9 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     "Cali XL Menu": [["Cali XL","burger"]],
     "Fish Sandwich Menu": [["Fish Sandwich","chicken"]],
     "Angus Steakhouse Menu": [["Angus Steakhouse Burger","burger"]],
-    "Dessert Menu": [["Chocolate Chip Cookie","dessert"]]
+    "Dessert Menu": [["Chocolate Chip Cookie","dessert"]],
+    "Double Deals Menu": [["Double Deal Burger","burger"]],
+    "Kids Menu": [["Kids Hamburger","burger"],["Kids Cheeseburger","burger"],["Kids Chicken Stars","chicken"]]
   };
   const categoryNames = new Set(Object.keys(submenuItems));
   function isCategoryEntry(item) { return item[4] === "category" || categoryNames.has(item[0]); }
