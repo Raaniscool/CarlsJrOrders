@@ -49,3 +49,15 @@ The national Carl's Jr. menu is used only as a secondary reference. Local regist
 3. Confirm local menu items, modifiers, prices, and combo choices from the store's actual register.
 4. Improve the PAR order-entry behavior and training scenarios.
 5. Add the iOS wrapper, landscape orientation configuration, app icon, and sideloadable build.
+
+## iOS / IPA packaging
+
+The repository includes a Capacitor 9 wrapper setup:
+
+- `npm install` installs the pinned Capacitor dependencies.
+- `npm run build` copies the web app into `www/`.
+- `npx cap add ios` creates the native iOS project.
+- `scripts/set-ios-landscape.py` limits supported iPhone and iPad orientations to landscape.
+- `.github/workflows/build-unsigned-ipa.yml` builds and uploads an unsigned IPA artifact on relevant pushes to `main`, or when manually dispatched from GitHub Actions.
+
+The workflow uses Node 24 and Xcode 27. The resulting IPA is unsigned; it still needs to be signed by a compatible sideloading tool or an Apple signing setup before iOS will install it. No real payment or register-system connection is included.
