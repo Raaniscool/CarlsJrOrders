@@ -1,0 +1,567 @@
+(() => {
+  "use strict";
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+  const categories = [
+    { id: "make-combo", label: "Make Combo", action: "combo", tone: "red" },
+    { id: "breakfast", label: "Breakfast", tone: "dark" },
+    { id: "lunch-dinner", label: "Lunch & Dinner", tone: "cream" },
+    { id: "spacer", label: "", disabled: true },
+    { id: "side-other", label: "Side & Other", tone: "dark" },
+    { id: "regional", label: "Test Products / Regional", tone: "dark" },
+    { id: "drink", label: "Drink", tone: "dark" },
+    { id: "lunch-bundles", label: "Lunch Bundles", tone: "gold" }
+  ];
+
+  const mainItems = [
+    ["Angus Maximus",1,1,"gold","burger"],
+    ["Sourdough Star Menu",1,2,"gold","combo"],
+    ["Cali XL Menu",1,4,"gold","combo"],
+    ["Fish Sandwich Menu",1,5,"blue","combo"],
+    ["Famous Star Menu",2,1,"red","combo"],
+    ["Western Bacon Menu",2,2,"red","combo"],
+    ["Angus Steakhouse Menu",2,5,"gold","combo"],
+    ["Big Carl Menu",3,1,"red","combo"],
+    ["Guacamole Bacon Menu",3,2,"red","combo"],
+    ["Spicy Western Menu",3,3,"red","combo"],
+    ["HB Chicken Sandwich Menu",4,1,"red","combo"],
+    ["Jalapeno Thickburger Menu",4,2,"red","combo"],
+    ["Chicken Tenders / Stars",5,1,"red","chicken"],
+    ["El Diablo Menu",5,2,"red","combo"],
+    ["Double Deals Menu",6,2,"purple","combo"],
+    ["Kids Menu",6,3,"red","combo"],
+    ["Big Hamburger",7,1,"purple","burger"],
+    ["Big Cheeseburger",7,2,"purple","burger"],
+    ["Small Fry",8,1,"blue","side"],
+    ["Medium Fry",8,2,"blue","side"],
+    ["Large Fry",8,3,"blue","side"],
+    ["6 Pc Jalapeno Poppers",8,4,"gold","side"],
+    ["Dessert Menu",8,5,"red","dessert"],
+    ["Waffle Fries",9,1,"blue","side"],
+    ["Onion Rings",9,2,"blue","side"],
+    ["9 Pc Jalapeno Poppers",9,4,"gold","side"],
+    ["Small Beverage",10,1,"blue","drink"],
+    ["Medium Beverage",10,2,"blue","drink"],
+    ["Large Beverage",10,3,"blue","drink"],
+    ["Dasani Water",10,4,"blue","drink"],
+    ["Vanilla Shake",11,1,"blue","drink"],
+    ["Chocolate Shake",11,2,"blue","drink"],
+    ["Strawberry Shake",11,3,"blue","drink"],
+    ["Cookies n Cream Shake",11,4,"blue","drink"]
+  ];
+
+  const menuByCategory = {
+    "breakfast": [
+      ["Monster Biscuit",1,1,"gold","breakfast"],["Bacon, Egg & Cheese Biscuit",1,2,"gold","breakfast"],
+      ["Sausage, Egg & Cheese Biscuit",1,3,"gold","breakfast"],["Breakfast Burger",1,4,"red","breakfast"],
+      ["Loaded Breakfast Burrito",1,5,"red","breakfast"],["Biscuit",2,1,"blue","breakfast"],
+      ["French Toast Dips",2,2,"blue","breakfast"],["Hash Rounds",2,3,"blue","side"],
+      ["Breakfast Sandwich",2,4,"red","breakfast"],["Coffee",2,5,"blue","drink"],
+      ["Small Beverage",3,1,"blue","drink"],["Medium Beverage",3,2,"blue","drink"],["Large Beverage",3,3,"blue","drink"]
+    ],
+    "side-other": [
+      ["Small Fry",1,1,"blue","side"],["Medium Fry",1,2,"blue","side"],["Large Fry",1,3,"blue","side"],
+      ["Waffle Fries",1,4,"blue","side"],["Onion Rings",1,5,"blue","side"],
+      ["6 Pc Jalapeno Poppers",2,1,"gold","side"],["9 Pc Jalapeno Poppers",2,2,"gold","side"],
+      ["Fried Zucchini",2,3,"blue","side"],["Dessert Menu",2,4,"red","dessert"],
+      ["Chocolate Chip Cookie",2,5,"purple","dessert"],["Kids Meal",3,1,"red","combo"]
+    ],
+    "regional": [
+      ["Angus Maximus",1,1,"gold","burger"],["Sourdough Star Menu",1,2,"gold","combo"],
+      ["Cali XL Menu",1,3,"gold","combo"],["Fish Sandwich Menu",1,4,"blue","combo"],
+      ["Angus Steakhouse Menu",1,5,"gold","combo"],["Big Hamburger",2,1,"purple","burger"],
+      ["Big Cheeseburger",2,2,"purple","burger"],["Double Deals Menu",2,3,"purple","combo"]
+    ],
+    "drink": [
+      ["Small Beverage",1,1,"blue","drink"],["Medium Beverage",1,2,"blue","drink"],["Large Beverage",1,3,"blue","drink"],
+      ["Dasani Water",1,4,"blue","drink"],["Vanilla Shake",1,5,"blue","drink"],
+      ["Chocolate Shake",2,1,"blue","drink"],["Strawberry Shake",2,2,"blue","drink"],
+      ["Cookies n Cream Shake",2,3,"blue","drink"],["Coffee",2,4,"blue","drink"],["Iced Tea",2,5,"blue","drink"]
+    ],
+    "lunch-bundles": [
+      ["Famous Star Menu",1,1,"red","combo"],["Western Bacon Menu",1,2,"red","combo"],
+      ["Big Carl Menu",1,3,"red","combo"],["Guacamole Bacon Menu",1,4,"red","combo"],
+      ["Spicy Western Menu",1,5,"red","combo"],["HB Chicken Sandwich Menu",2,1,"red","combo"],
+      ["Double Deals Menu",2,2,"purple","combo"],["Kids Menu",2,3,"red","combo"]
+    ]
+  };
+
+  const modifierNames = [
+    "Deli Pickles","Tomato","Lettuce","Mayo","BBQ Sce",
+    "Ketchup","Lettuce Wrap","Lrg Amer Ch","Plain","Modifiers"
+  ];
+
+  const scenarios = [
+    {
+      id: "014", title: "Famous Star order", level: "Starter", time: "No time limit",
+      description: "A customer wants a Famous Star Menu, 6 Pc Jalapeno Poppers, and a Vanilla Shake.",
+      hint: "The Famous Star Menu is in the burger menu area. The poppers are in Side & Other, and the shake is in the drink buttons.",
+      expected: [{name:"Famous Star Menu",qty:1},{name:"6 Pc Jalapeno Poppers",qty:1},{name:"Vanilla Shake",qty:1}]
+    },
+    {
+      id: "015", title: "Western Bacon order", level: "Starter", time: "No time limit",
+      description: "Ring in one Western Bacon Menu, one Waffle Fries, and one Large Beverage.",
+      hint: "Look for Western Bacon Menu near the top-left of the item grid.",
+      expected: [{name:"Western Bacon Menu",qty:1},{name:"Waffle Fries",qty:1},{name:"Large Beverage",qty:1}]
+    },
+    {
+      id: "016", title: "Two Big Carls", level: "Intermediate", time: "Target: 45 sec",
+      description: "The customer orders two Big Carl Menus and one 9 Pc Jalapeno Poppers.",
+      hint: "Use the Quantity button before selecting Big Carl Menu, then add the poppers.",
+      expected: [{name:"Big Carl Menu",qty:2},{name:"9 Pc Jalapeno Poppers",qty:1}]
+    },
+    {
+      id: "017", title: "Chicken and sides", level: "Intermediate", time: "Target: 50 sec",
+      description: "One Chicken Tenders / Stars, one Medium Fry, one Onion Rings, and a Chocolate Shake.",
+      hint: "The chicken button is in the fifth row of the initial Lunch & Dinner grid.",
+      expected: [{name:"Chicken Tenders / Stars",qty:1},{name:"Medium Fry",qty:1},{name:"Onion Rings",qty:1},{name:"Chocolate Shake",qty:1}]
+    },
+    {
+      id: "018", title: "Add a modifier", level: "Advanced", time: "Target: 55 sec",
+      description: "Ring in one Big Cheeseburger and add Extra Tomato to it. Then add a Dasani Water.",
+      hint: "Select the burger in the ticket first, tap Extra, then tap Tomato in the modifier panel.",
+      expected: [{name:"Big Cheeseburger",qty:1,modifiers:["Extra Tomato"]},{name:"Dasani Water",qty:1}]
+    }
+  ];
+
+  const state = {
+    tab: "orders",
+    category: "lunch-dinner",
+    mode: "guided",
+    selectedScenario: scenarios[0].id,
+    order: [],
+    selectedLineId: null,
+    orderType: "Dine In - Online",
+    modifierMode: "",
+    nextQuantity: 1,
+    quantityArmed: false,
+    orderCounter: 1,
+    currentScenarioStart: null,
+    completed: readCompleted(),
+    message: "Ready for order entry",
+    orderSent: false
+  };
+
+  function readCompleted() {
+    try { return JSON.parse(localStorage.getItem("cj-pos-completed") || "{}"); }
+    catch { return {}; }
+  }
+  function persistCompleted() {
+    try { localStorage.setItem("cj-pos-completed", JSON.stringify(state.completed)); } catch {}
+  }
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+  function selectedScenario() { return scenarios.find(s => s.id === state.selectedScenario) || scenarios[0]; }
+  function setMessage(message) {
+    state.message = message;
+    const target = $("#registerMessage");
+    if (target) target.textContent = message;
+  }
+  function showTab(tab) {
+    state.tab = tab;
+    $("#ordersPage").classList.toggle("active", tab === "orders");
+    $("#registerPage").classList.toggle("active", tab === "register");
+    $$(".app-tab").forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
+    $("#headerStatus").textContent = tab === "register" ? "Register practice" : "Training session";
+    if (tab === "orders") renderOrders();
+    if (tab === "register") renderRegister();
+  }
+  function renderOrders() {
+    const list = $("#scenarioList");
+    list.innerHTML = "";
+    scenarios.forEach((scenario) => {
+      const done = state.completed[scenario.id];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "scenario-card" + (state.selectedScenario === scenario.id ? " active" : "") + (done ? " done" : "");
+      button.innerHTML = `
+        <div class="scenario-card-top"><strong>#${scenario.id} · ${escapeHtml(scenario.title)}</strong><span class="scenario-status">${done ? "Completed" : scenario.level}</span></div>
+        <p>${escapeHtml(scenario.description)}</p>`;
+      button.addEventListener("click", () => {
+        state.selectedScenario = scenario.id;
+        renderOrders();
+      });
+      list.appendChild(button);
+    });
+    $("#queueCount").textContent = String(scenarios.length - Object.keys(state.completed).length).padStart(2,"0");
+    const scenario = selectedScenario();
+    const completed = state.completed[scenario.id];
+    $("#orderDetailContent").innerHTML = `
+      <div class="detail-meta"><span class="meta-chip">ORDER #${scenario.id}</span><span class="meta-chip">${scenario.level}</span><span class="meta-chip">${scenario.time}</span>${completed ? '<span class="meta-chip">Best: ' + completed.score + '%</span>' : ''}</div>
+      <h2>${escapeHtml(scenario.title)}</h2>
+      <p class="detail-description">“${escapeHtml(scenario.description)}”</p>
+      <div class="order-hint"><strong>Training tip:</strong> ${escapeHtml(scenario.hint)}</div>
+      <div class="detail-meta"><span class="meta-chip">Accuracy is checked when you send the order</span><span class="meta-chip">No real payment processing</span></div>
+      <button class="primary-button" id="startOrderButton" type="button">${completed ? "Practice again" : "Start taking this order"} →</button>
+      <p class="fine-print">Store-specific prices and a few local menu options are not configured yet. This prototype uses the button names visible in your register photo.</p>`;
+    $("#startOrderButton").addEventListener("click", startSelectedOrder);
+  }
+  function startSelectedOrder() {
+    state.order = [];
+    state.selectedLineId = null;
+    state.orderCounter += 1;
+    state.currentScenarioStart = Date.now();
+    state.orderSent = false;
+    state.nextQuantity = 1;
+    state.quantityArmed = false;
+    state.modifierMode = "";
+    setMessage("Customer #" + selectedScenario().id + ": " + selectedScenario().description);
+    showTab("register");
+  }
+  function renderCategories() {
+    const rail = $("#categoryRail");
+    rail.innerHTML = "";
+    categories.forEach(category => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "category-button" + (state.category === category.id ? " active" : "");
+      button.textContent = category.label;
+      button.disabled = !!category.disabled;
+      if (category.action === "combo") {
+        button.addEventListener("click", openComboBuilder);
+      } else if (!category.disabled) {
+        button.addEventListener("click", () => {
+          state.category = category.id;
+          renderRegister();
+        });
+      }
+      rail.appendChild(button);
+    });
+  }
+  function itemsForCurrentCategory() {
+    return state.category === "lunch-dinner" ? mainItems : (menuByCategory[state.category] || mainItems);
+  }
+  function renderMenu() {
+    const grid = $("#menuGrid");
+    grid.innerHTML = "";
+    const byPosition = new Map();
+    itemsForCurrentCategory().forEach(item => byPosition.set(item[1] + "-" + item[2], item));
+    for (let row=1; row<=11; row++) {
+      for (let col=1; col<=5; col++) {
+        const item = byPosition.get(row + "-" + col);
+        if (!item) {
+          const blank = document.createElement("div");
+          blank.className = "menu-tile blank";
+          blank.setAttribute("aria-hidden", "true");
+          grid.appendChild(blank);
+          continue;
+        }
+        const [name, itemRow, itemCol, tone, type] = item;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "menu-tile " + tone;
+        button.textContent = name;
+        button.style.gridRow = String(itemRow);
+        button.style.gridColumn = String(itemCol);
+        button.addEventListener("click", () => addItem(name, type));
+        grid.appendChild(button);
+      }
+    }
+  }
+  function renderModifiers() {
+    $$("#modifierModes button").forEach(button => {
+      button.classList.toggle("active", button.dataset.modifierMode === state.modifierMode);
+    });
+    const grid = $("#modifierGrid");
+    grid.innerHTML = "";
+    modifierNames.forEach(name => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "modifier-button";
+      button.textContent = name;
+      button.addEventListener("click", () => toggleModifier(name));
+      grid.appendChild(button);
+    });
+  }
+  function renderTicket() {
+    const lines = $("#ticketLines");
+    lines.innerHTML = "";
+    if (!state.order.length) {
+      const empty = document.createElement("div");
+      empty.className = "ticket-empty";
+      empty.textContent = "New Order";
+      lines.appendChild(empty);
+    } else {
+      state.order.forEach((line) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ticket-line" + (state.selectedLineId === line.id ? " selected" : "");
+        button.innerHTML = `<span class="ticket-line-main"><span class="ticket-line-name">${escapeHtml(line.name)}</span><span class="ticket-line-mods">${line.modifiers.length ? escapeHtml(line.modifiers.join(" · ")) : ""}</span></span><span class="ticket-line-qty">×${line.qty}</span>`;
+        button.addEventListener("click", () => {
+          state.selectedLineId = line.id;
+          renderTicket();
+          setMessage("Selected " + line.name);
+        });
+        lines.appendChild(button);
+      });
+    }
+    $("#ticketNumber").textContent = "#" + String(state.orderCounter).padStart(3,"0");
+    $("#orderTypeLabel").textContent = state.orderType;
+    $("#subtotal").textContent = "$0.00";
+    $("#tax").textContent = "$0.00";
+    $("#total").textContent = "$0.00";
+    $("#balance").textContent = "$0.00";
+  }
+  function renderRegister() {
+    renderCategories();
+    renderMenu();
+    renderModifiers();
+    renderTicket();
+    setMessage(state.message);
+  }
+  function addItem(name, type="item") {
+    if (state.orderSent) {
+      state.order = [];
+      state.orderSent = false;
+    }
+    const qty = state.quantityArmed ? state.nextQuantity : 1;
+    state.order.push({ id: uid(), name, type, qty, modifiers: [] });
+    state.selectedLineId = state.order[state.order.length-1].id;
+    state.quantityArmed = false;
+    state.nextQuantity = 1;
+    renderTicket();
+    setMessage("Added " + (qty > 1 ? qty + " × " : "") + name);
+    if (state.mode === "rush") updateTimer();
+  }
+  function getSelectedLine() {
+    return state.order.find(line => line.id === state.selectedLineId) || state.order[state.order.length-1] || null;
+  }
+  function toggleModifier(name) {
+    const line = getSelectedLine();
+    if (!line) {
+      setMessage("Select an item in the order before adding modifiers.");
+      return;
+    }
+    if (name === "Modifiers") {
+      openEditDialog(line);
+      return;
+    }
+    const fullName = (state.modifierMode ? state.modifierMode + " " : "") + name;
+    const existingIndex = line.modifiers.findIndex(mod => mod === fullName);
+    if (existingIndex >= 0) {
+      line.modifiers.splice(existingIndex,1);
+      setMessage("Removed " + fullName + " from " + line.name);
+    } else {
+      line.modifiers.push(fullName);
+      setMessage("Added " + fullName + " to " + line.name);
+    }
+    state.modifierMode = "";
+    renderModifiers();
+    renderTicket();
+  }
+  function openEditDialog(line) {
+    const options = modifierNames.filter(x => x !== "Modifiers").map(name => {
+      const checked = line.modifiers.some(mod => mod.endsWith(name));
+      return `<label class="check-row"><input type="checkbox" data-edit-mod="${escapeAttr(name)}" ${checked ? "checked" : ""}> ${escapeHtml(name)}</label>`;
+    }).join("");
+    showModal("Edit " + line.name, `<p>Toggle the modifiers for the selected order line.</p><div class="edit-mod-list">${options}</div>`, [
+      {label:"Cancel",kind:"secondary",action:closeModal},
+      {label:"Save changes",kind:"primary",action:() => {
+        const selected = $$("[data-edit-mod]:checked").map(input => input.dataset.editMod);
+        line.modifiers = selected;
+        closeModal(); renderTicket(); setMessage("Updated " + line.name);
+      }}
+    ]);
+  }
+  function openComboBuilder() {
+    if (state.order.length < 2) {
+      setMessage("Add a sandwich, side, and drink first, then use Make Combo.");
+      return;
+    }
+    const options = state.order.map(line => `<option value="${line.id}">${escapeHtml(line.name)} ×${line.qty}</option>`).join("");
+    showModal("Make Combo", `
+      <p>Select the items already in the order that should be grouped into a combo. This is a training approximation of the PAR Make Combo workflow.</p>
+      <label>Sandwich / main item</label><select id="comboMain">${options}</select>
+      <label>Side</label><select id="comboSide">${options}</select>
+      <label>Drink</label><select id="comboDrink">${options}</select>
+    `, [
+      {label:"Cancel",kind:"secondary",action:closeModal},
+      {label:"Create combo",kind:"primary",action:() => {
+        const ids = [$("#comboMain").value,$("#comboSide").value,$("#comboDrink").value];
+        if (new Set(ids).size !== 3) { setMessage("Choose three different order lines."); return; }
+        const chosen = ids.map(id => state.order.find(line => line.id === id));
+        if (chosen.some(x => !x)) return;
+        const combo = {id:uid(),name:"Combo (" + chosen.map(x=>x.name).join(" + ") + ")",type:"combo",qty:1,modifiers:[],parts:chosen.map(x=>x.name)};
+        state.order = state.order.filter(line => !ids.includes(line.id));
+        state.order.push(combo);
+        state.selectedLineId = combo.id;
+        closeModal(); renderTicket(); setMessage("Combo created.");
+      }}
+    ]);
+  }
+  function repeatLine() {
+    const line = getSelectedLine();
+    if (!line) { setMessage("There is no item to repeat."); return; }
+    const copy = {...line,id:uid(),modifiers:[...line.modifiers]};
+    state.order.push(copy); state.selectedLineId = copy.id;
+    renderTicket(); setMessage("Repeated " + line.name);
+  }
+  function deleteLine() {
+    if (!state.selectedLineId) { setMessage("Select an order line to delete."); return; }
+    const index = state.order.findIndex(line => line.id === state.selectedLineId);
+    if (index < 0) return;
+    const [removed] = state.order.splice(index,1);
+    state.selectedLineId = state.order[Math.max(0,index-1)]?.id || null;
+    renderTicket(); setMessage("Deleted " + removed.name);
+  }
+  function quantityDialog() {
+    showModal("Quantity", `<p>Set the quantity for the next menu item you select.</p><label>Quantity</label><input id="quantityInput" type="number" min="1" max="20" value="2" inputmode="numeric">`, [
+      {label:"Cancel",kind:"secondary",action:closeModal},
+      {label:"Apply",kind:"primary",action:() => {
+        const value = Math.max(1,Math.min(20,Number($("#quantityInput").value)||1));
+        state.nextQuantity = value; state.quantityArmed = true;
+        closeModal(); setMessage("Quantity " + value + " armed. Select a menu item.");
+      }}
+    ]);
+  }
+  function sendOrder() {
+    if (!state.order.length) { setMessage("Add items before sending the order."); return; }
+    const scenario = selectedScenario();
+    const result = scoreOrder(scenario);
+    const elapsed = state.currentScenarioStart ? Math.max(1,Math.round((Date.now()-state.currentScenarioStart)/1000)) : 0;
+    if (state.currentScenarioStart) {
+      const previous = state.completed[scenario.id];
+      state.completed[scenario.id] = {
+        score: result.score,
+        bestSeconds: previous ? Math.min(previous.bestSeconds || elapsed, elapsed) : elapsed,
+        attempts: (previous?.attempts || 0) + 1
+      };
+      persistCompleted();
+    }
+    state.orderSent = true;
+    showModal("Order sent · " + result.score + "%", `
+      <div class="score-big">${result.score}<small>%</small></div>
+      <p>${result.correct} of ${result.total} expected item/modifier checks matched.</p>
+      <div class="result-row"><span>Time</span><strong>${formatTime(elapsed)}</strong></div>
+      <div class="result-row"><span>Order accuracy</span><strong>${result.score}%</strong></div>
+      <div class="result-row"><span>Items entered</span><strong>${state.order.length} lines</strong></div>
+      <p class="muted-copy">${result.feedback}</p>
+    `, [
+      {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }},
+      {label:"New order",kind:"primary",action:() => { closeModal(); state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.orderCounter++; state.orderSent=false; renderTicket(); setMessage("Ready for the next order."); showTab("register"); }}
+    ]);
+    renderOrders();
+  }
+  function scoreOrder(scenario) {
+    const actual = [];
+    state.order.forEach(line => {
+      for (let i=0;i<line.qty;i++) actual.push({name:line.name,modifiers:line.modifiers});
+    });
+    const expected = [];
+    scenario.expected.forEach(line => {
+      for (let i=0;i<line.qty;i++) expected.push({name:line.name,modifiers:line.modifiers || []});
+    });
+    const used = new Set();
+    let correct = 0;
+    expected.forEach(wanted => {
+      const index = actual.findIndex((got,i) => !used.has(i) && got.name === wanted.name && wanted.modifiers.every(mod => got.modifiers.includes(mod)));
+      if (index >= 0) { used.add(index); correct++; }
+    });
+    const total = Math.max(expected.length,actual.length);
+    const extra = actual.length - used.size;
+    const score = total ? Math.round((correct/total)*100) : 0;
+    let feedback = score === 100 ? "Perfect order. Everything requested was entered." :
+      extra > 0 ? "Some items were missing or extra items were entered. Compare the order request with the ticket." :
+      "Some requested items or modifiers are missing. Check the customer request and ticket.";
+    return {score,correct,total,feedback};
+  }
+  function formatTime(seconds) {
+    const m = Math.floor(seconds/60), s = seconds%60;
+    return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+  }
+  function updateTimer() {
+    if (!state.currentScenarioStart) return;
+    const elapsed = Math.floor((Date.now()-state.currentScenarioStart)/1000);
+    $("#headerStatus").textContent = "Order timer " + formatTime(elapsed);
+  }
+  function cycleOrderType() {
+    const types = ["Dine In - Online","Takeout","Drive Thru"];
+    state.orderType = types[(types.indexOf(state.orderType)+1)%types.length];
+    $("#orderTypeLabel").textContent = state.orderType;
+    setMessage("Order type: " + state.orderType);
+  }
+  function showModal(title, body, actions=[]) {
+    $("#modalTitle").textContent = title;
+    $("#modalBody").innerHTML = body;
+    const row = $("#modalActions");
+    row.innerHTML = "";
+    actions.forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = item.kind === "primary" ? "primary-button" : "secondary-button";
+      button.textContent = item.label;
+      button.addEventListener("click", item.action);
+      row.appendChild(button);
+    });
+    $("#modalBackdrop").classList.remove("hidden");
+  }
+  function closeModal() { $("#modalBackdrop").classList.add("hidden"); }
+  function infoModal(title, message) {
+    showModal(title, "<p>" + escapeHtml(message) + "</p>", [{label:"Close",kind:"primary",action:closeModal}]);
+  }
+  function handleAction(action) {
+    switch(action) {
+      case "send-new": sendOrder(); break;
+      case "order-queue": showTab("orders"); break;
+      case "order-type": cycleOrderType(); break;
+      case "cycle-order-type": cycleOrderType(); break;
+      case "future-orders": infoModal("Future Orders","Future-order scheduling is not part of this training prototype."); break;
+      case "employees": infoModal("Employees","Employee management is excluded from the training simulator."); break;
+      case "manager": infoModal("Manager","Manager functions are disabled in this practice simulator."); break;
+      case "logout": showTab("orders"); break;
+      case "repeat": repeatLine(); break;
+      case "delete": deleteLine(); break;
+      case "print": infoModal("Training receipt", buildReceiptText()); break;
+      case "quantity": quantityDialog(); break;
+      case "promo": infoModal("Promotions","Promotional pricing is not configured for this store yet."); break;
+      case "edit": {
+        const line = getSelectedLine();
+        if (line) openEditDialog(line); else setMessage("Select an order line to edit.");
+        break;
+      }
+      case "split": infoModal("Split Order","Order splitting is reserved for a later training milestone."); break;
+      case "cancel": showModal("Cancel order?", "<p>This clears the current practice ticket. It will not affect a real order.</p>", [
+        {label:"Keep order",kind:"secondary",action:closeModal},
+        {label:"Cancel ticket",kind:"primary",action:() => { state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; closeModal(); renderTicket(); setMessage("Practice ticket cancelled."); }}
+      ]); break;
+      case "vehicle": infoModal("Vehicle Info","Vehicle details are not needed for this first register prototype."); break;
+      case "claim-ocb1": infoModal("Claim OCB 1","This store-specific control is visible in your photo but its workflow is not yet known."); break;
+      case "claim-ocb2": infoModal("Claim OCB 2","This store-specific control is visible in your photo but its workflow is not yet known."); break;
+      case "gift-card": infoModal("Gift Card","Gift card processing is intentionally simulated and cannot charge or activate cards."); break;
+      case "gift-balance": infoModal("Gift Card Balance","No real gift card balance lookups are performed."); break;
+      case "reload-gift": infoModal("Reload Gift Card","Real stored-value transactions are not available in this simulator."); break;
+      case "total": sendOrder(); break;
+    }
+  }
+  function buildReceiptText() {
+    if (!state.order.length) return "<p>No items in the current order.</p>";
+    return "<div class='modal-order-list'>" + state.order.map(line =>
+      "<div class='modal-order-row'><span>" + escapeHtml(line.qty + " × " + line.name + (line.modifiers.length ? " · " + line.modifiers.join(", ") : "")) + "</span><strong>—</strong></div>"
+    ).join("") + "</div><p>Training prices are not configured. No payment was taken.</p>";
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char]));
+  }
+  function escapeAttr(value) { return escapeHtml(value).replace(/"/g,"&quot;"); }
+
+  $$(".app-tab").forEach(button => button.addEventListener("click", () => showTab(button.dataset.tab)));
+  $$(".pos-nav-button, .footer-actions button").forEach(button => button.addEventListener("click", () => handleAction(button.dataset.action)));
+  $$("#modifierModes button").forEach(button => button.addEventListener("click", () => {
+    state.modifierMode = state.modifierMode === button.dataset.modifierMode ? "" : button.dataset.modifierMode;
+    renderModifiers();
+    setMessage(state.modifierMode ? state.modifierMode + " modifier mode selected." : "Modifier mode cleared.");
+  }));
+  $("#modalClose").addEventListener("click", closeModal);
+  $("#modalBackdrop").addEventListener("click", event => { if (event.target.id === "modalBackdrop") closeModal(); });
+  $$("[data-mode]").forEach(button => button.addEventListener("click", () => {
+    state.mode = button.dataset.mode;
+    $$("[data-mode]").forEach(other => other.classList.toggle("active", other === button));
+    $("#headerStatus").textContent = state.mode === "rush" ? "Rush hour practice" : "Training session";
+    renderOrders();
+  }));
+
+  renderOrders();
+  renderRegister();
+  window.setInterval(updateTimer, 1000);
+})();
