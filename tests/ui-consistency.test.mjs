@@ -26,14 +26,12 @@ test("register keeps the reference screen's four main work areas", () => {
   assert.ok(html.indexOf('class="menu-area"') < html.indexOf('class="modifier-panel"'));
 });
 
-test("register grid geometry fits the intended row and column counts", () => {
-  assert.match(css, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /grid-template-rows:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/);
+test("register grid geometry uses readable auto-flow tiles and preserves the category rail", () => {
+  assert.match(css, /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /grid-auto-rows:\s*minmax\(54px,\s*1fr\)/);
   assert.match(css, /grid-template-rows:\s*repeat\(8,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /grid-template-columns:\s*repeat\(15,\s*minmax\(0,1fr\)\)/);
-  assert.match(css, /grid-template-columns:\s*minmax\(150px,\s*2\.85fr\) minmax\(62px,\s*\.97fr\) minmax\(270px,\s*4\.45fr\) minmax\(100px,\s*1\.73fr\)/);
+  assert.ok(css.includes("overflow-x: auto"));
 });
-
 test("modifier ingredients remain in the lower rows like the reference screen", () => {
   assert.match(css, /\.modifier-grid \{[^}]*grid-template-rows:\s*repeat\(10,\s*minmax\(0,1fr\)\)/);
   assert.ok(app.includes("for (let i = 0; i < 10; i += 1)"), "Expected five blank rows above five ingredient rows");
@@ -111,7 +109,7 @@ test("Capacitor build includes every local module imported by the app", () => {
 test("category tiles navigate into product submenus and provide a back action", () => {
   assert.ok(app.includes("const submenuItems = {"));
   assert.ok(app.includes("state.subcategory = name;"));
-  assert.ok(app.includes('button.textContent = "‹ Back to categories";'));
+  assert.ok(app.includes('back.textContent = "‹ Back to categories";'));
   assert.ok(app.includes('button.addEventListener("click", () => addItem(name, type));'));
 });
 test("category selection resets the nested menu", () => {
