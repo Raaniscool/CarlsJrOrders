@@ -120,3 +120,16 @@ test("landscape menu tiles and footer controls remain readable", () => {
   assert.match(css, /font-size: clamp\(10px, 1\.25vw, 14px\)/);
   assert.ok(css.includes("grid-template-columns: repeat(3, minmax(0,1fr))"));
 });
+
+test("practice scenarios expect orderable products, not category navigation labels", () => {
+  const scenarioBlock = app.match(/const scenarios = \[([\s\S]*?)\n  \];/);
+  assert.ok(scenarioBlock);
+  assert.ok(!scenarioBlock[1].includes('name:"Famous Star Menu"'));
+  assert.ok(!scenarioBlock[1].includes('name:"Western Bacon Menu"'));
+  assert.ok(!scenarioBlock[1].includes('name:"Big Carl Menu"'));
+  assert.ok(scenarioBlock[1].includes('name:"Famous Star"'));
+  assert.ok(scenarioBlock[1].includes('name:"Western Bacon Cheeseburger"'));
+});
+test("phone footer actions keep a readable minimum width", () => {
+  assert.match(css, /\.footer-actions button \{ flex: 0 0 66px; min-width: 66px; \}/);
+});
