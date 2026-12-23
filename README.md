@@ -12,6 +12,8 @@ A landscape-first cashier practice simulator for learning the PAR-style register
 - Modifier modes (Extra, Light, Only) and ingredient buttons are interactive.
 - Make Combo groups one main item, one side, and one drink already on the ticket.
 - Rush Hour advances to the next customer after each submitted order and reports whether the time target was met.
+- Five blank modifier rows separate Extra / Light / Only from the five lower rows of topping buttons, matching the reference photo.
+- Ticket up/down controls and a bottom lane / destination / reference-version strip mirror additional details in the screenshot.
 - The 15-button footer mirrors the main action controls visible in the reference photo.
 - Sending an order scores it against the selected practice request.
 - Completion history is saved locally in the browser.
@@ -40,7 +42,7 @@ The national Carl's Jr. menu is used only as a secondary reference. Local regist
 
 - Store prices and tax are intentionally not fabricated; the first prototype displays $0.00 and marks prices as unconfigured.
 - Some controls visible on the real register (employee/manager, gift-card, OCB, split, future-order functions) are represented by safe training placeholders.
-- The exact visual appearance and touch sizing still need to be checked on an actual landscape iPhone. Static layout checks and the order-engine tests are being added; a desktop browser rendering pass is still outstanding.
+- The 19 automated unit and UI-consistency tests pass, and 14 simulated interaction smoke checks pass. A real browser screenshot/rendering check and touch-size check on an actual landscape iPhone are still outstanding.
 - Modifier defaults for every burger and sandwich still need store-specific verification.
 - The web prototype is not yet packaged as an iOS app. Landscape orientation will be locked in the native iOS wrapper during the IPA milestone. iOS installation will require a compatible signing/sideloading workflow.
 
