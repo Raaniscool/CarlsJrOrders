@@ -1,3 +1,4 @@
+import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
 (() => {
   "use strict";
 
@@ -123,6 +124,12 @@
       description: "Ring in one Big Cheeseburger and add Extra Tomato to it. Then add a Dasani Water.",
       hint: "Select the burger in the ticket first, tap Extra, then tap Tomato in the modifier panel.",
       expected: [{name:"Big Cheeseburger",qty:1,modifiers:["Extra Tomato"]},{name:"Dasani Water",qty:1}]
+    },
+    {
+      id: "019", title: "Build a combo", level: "Advanced", time: "Target: 60 sec",
+      description: "Ring in one Big Cheeseburger, one Medium Fry, and one Large Beverage. Use Make Combo to group them.",
+      hint: "Add the main item, side, and drink separately. Then tap Make Combo in the category rail and choose all three.",
+      expected: [{name:"Big Cheeseburger",qty:1},{name:"Medium Fry",qty:1},{name:"Large Beverage",qty:1}]
     }
   ];
 
@@ -395,8 +402,18 @@
         if (chosen.some(line => !line) || new Set(ids).size !== 3) {
           setMessage("Choose three different order lines."); return;
         }
-        const combo = {id:uid(),name:"Combo (" + chosen.map(line => line.name).join(" + ") + ")",type:"combo",qty:1,modifiers:[],parts:chosen.map(line => line.name)};
-        state.order = state.order.filter(line => !ids.includes(line.id));
+        const comboParts = chosen.map(line => ({
+          name: line.name,
+          type: line.type,
+          qty: 1,
+          modifiers: [...line.modifiers]
+        }));
+        const combo = {id:uid(),name:"Combo (" + chosen.map(line => line.name).join(" + ") + ")",type:"combo",qty:1,modifiers:[],parts:comboParts};
+        state.order = state.order.filter(line => {
+          if (!ids.includes(line.id)) return true;
+          if (line.qty > 1) { line.qty -= 1; return true; }
+          return false;
+        });
         state.order.push(combo);
         state.selectedLineId = combo.id;
         closeModal(); renderTicket(); setMessage("Combo created.");
@@ -477,28 +494,7 @@
     showTab("register");
   }
   function scoreOrder(scenario) {
-    const actual = [];
-    state.order.forEach(line => {
-      for (let i=0;i<line.qty;i++) actual.push({name:line.name,modifiers:line.modifiers});
-    });
-    const expected = [];
-    scenario.expected.forEach(line => {
-      for (let i=0;i<line.qty;i++) expected.push({name:line.name,modifiers:line.modifiers || []});
-    });
-    const used = new Set();
-    let correct = 0;
-    expected.forEach(wanted => {
-      const wantedMods = [...wanted.modifiers].sort().join("|");
-      const index = actual.findIndex((got,i) => !used.has(i) && got.name === wanted.name && [...got.modifiers].sort().join("|") === wantedMods);
-      if (index >= 0) { used.add(index); correct++; }
-    });
-    const total = Math.max(expected.length,actual.length);
-    const extra = actual.length - used.size;
-    const score = total ? Math.round((correct/total)*100) : 0;
-    let feedback = score === 100 ? "Perfect order. Everything requested was entered." :
-      extra > 0 ? "Some items were missing or extra items were entered. Compare the order request with the ticket." :
-      "Some requested items or modifiers are missing. Check the customer request and ticket.";
-    return {score,correct,total,feedback};
+    return calculateOrderScore(scenario.expected, state.order);
   }
   function formatTime(seconds) {
     const m = Math.floor(seconds/60), s = seconds%60;
