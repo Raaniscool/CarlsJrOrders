@@ -598,7 +598,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
   function escapeAttr(value) { return escapeHtml(value).replace(/"/g,"&quot;"); }
 
   $$(".app-tab").forEach(button => button.addEventListener("click", () => showTab(button.dataset.tab)));
-  $(".pos-nav-button, .footer-actions button, .ticket-scroll-controls button").forEach(button => button.addEventListener("click", () => handleAction(button.dataset.action)));
+  $$(".pos-nav-button, .footer-actions button, .ticket-scroll-controls button").forEach(button => button.addEventListener("click", () => handleAction(button.dataset.action)));
   $$("#modifierModes button").forEach(button => button.addEventListener("click", () => {
     state.modifierMode = state.modifierMode === button.dataset.modifierMode ? "" : button.dataset.modifierMode;
     renderModifiers();
