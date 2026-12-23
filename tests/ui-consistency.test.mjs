@@ -28,14 +28,14 @@ test("register keeps the reference screen's four main work areas", () => {
 
 test("register grid geometry fits the intended row and column counts", () => {
   assert.match(css, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /grid-template-rows:\s*repeat\(11,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /grid-template-rows:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /grid-template-rows:\s*repeat\(8,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /grid-template-columns:\s*repeat\(15,\s*minmax\(0,1fr\)\)/);
   assert.match(css, /grid-template-columns:\s*minmax\(150px,\s*2\.85fr\) minmax\(62px,\s*\.97fr\) minmax\(270px,\s*4\.45fr\) minmax\(100px,\s*1\.73fr\)/);
 });
 
 test("modifier ingredients remain in the lower rows like the reference screen", () => {
-  assert.match(css, /\.modifier-grid \{[^}]*grid-template-rows:\s*repeat\(9,\s*minmax\(0,1fr\)\)/);
+  assert.match(css, /\.modifier-grid \{[^}]*grid-template-rows:\s*repeat\(10,\s*minmax\(0,1fr\)\)/);
   assert.ok(app.includes("for (let i = 0; i < 10; i += 1)"), "Expected five blank rows above five ingredient rows");
 });
 
