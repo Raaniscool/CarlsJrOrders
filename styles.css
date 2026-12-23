@@ -66,7 +66,7 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .secondary-button { color: #e5ebf5; border-color: #465875; background: #273750; }
 .register-page { background: #0b111c; padding: 4px; }
 .pos-frame { width: 100%; height: 100%; display: flex; flex-direction: column; min-height: 0; background: #202b40; border: 1px solid #45516a; overflow: hidden; box-shadow: inset 0 0 0 1px #0a101b; }
-.pos-topbar { height: clamp(34px, 7.4vh, 50px); min-height: 34px; display: grid; grid-template-columns: minmax(176px, 28.5%) minmax(0, 1fr); gap: 2px; padding: 2px 3px; background: #111a2b; border-bottom: 1px solid #45516a; }
+.pos-topbar { height: clamp(34px, 7.4vh, 50px); min-height: 34px; display: grid; grid-template-columns: minmax(150px, 2.85fr) minmax(0, 7.15fr); gap: 2px; padding: 2px 3px; background: #111a2b; border-bottom: 1px solid #45516a; }
 .pos-topbar-order { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; color: #f0c64f; background: linear-gradient(180deg, #52627c, #2c3b54); border: 1px solid #677790; border-radius: 3px; font-size: clamp(9px, 1vw, 13px); font-weight: 850; }
 .pos-topbar-order span { font-size: 15px; }
 .pos-nav-group { min-width: 0; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px; }
@@ -74,13 +74,15 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .pos-nav-button span { font-size: clamp(12px, 2vh, 19px); line-height: 1.05; }
 .pos-nav-button b { font-size: clamp(7px, .85vw, 11px); white-space: nowrap; }
 .pos-nav-button.logout { background: linear-gradient(#d45b60, #762f3a); }
-.pos-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(176px, 28.5%) minmax(73px, 9.7%) minmax(300px, 44.5%) minmax(118px, 17.3%); gap: 2px; padding: 2px; background: #111a2a; }
+.pos-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(150px, 2.85fr) minmax(62px, .97fr) minmax(270px, 4.45fr) minmax(100px, 1.73fr); gap: 2px; padding: 2px; background: #111a2a; }
 .ticket-panel, .category-rail, .menu-area, .modifier-panel { min-width: 0; min-height: 0; border: 1px solid #4d5b73; }
 .ticket-panel { display: flex; flex-direction: column; background: #424947; color: #eef0e9; }
 .ticket-title { flex: 0 0 auto; background: linear-gradient(100deg, #455061, #29364d); border-bottom: 1px solid #98a2af; text-align: center; }
 .order-type-line { min-height: 32px; display: flex; justify-content: center; align-items: center; gap: 7px; color: #f5c74b; font-size: clamp(9px, 1.1vw, 15px); }
 .order-type-line button { background: transparent; border: 0; color: #f5c74b; font-size: 19px; padding: 0 3px; }
-.ticket-subtitle { padding: 3px; border-top: 1px solid #707c89; font-size: clamp(8px, .9vw, 12px); color: #f2f4f7; }
+.ticket-subtitle { padding: 3px 5px; border-top: 1px solid #707c89; font-size: clamp(8px, .9vw, 12px); color: #f2f4f7; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.ticket-subtitle strong { white-space: nowrap; }
+.ticket-subtitle #registerMessage { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(6px, .63vw, 8px); color: #c1cbd7; }
 .ticket-subtitle span { color: #c3ccd8; font-size: 9px; margin-left: 5px; }
 .ticket-lines { flex: 1; min-height: 0; overflow: auto; padding: 4px; background: linear-gradient(135deg, #4d514a, #353e3e); }
 .ticket-empty { color: #d1d4cd; opacity: .7; font-size: 10px; text-align: center; padding: 25px 8px; }
@@ -165,7 +167,7 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 }
 @media (max-width: 900px) and (orientation: landscape) {
   .header-status { display: none; }
-  .pos-main { grid-template-columns: minmax(150px,28%) minmax(62px,9.5%) minmax(270px,45%) minmax(100px,17.5%); }
+  .pos-main { grid-template-columns: minmax(150px, 2.85fr) minmax(62px, .97fr) minmax(270px, 4.45fr) minmax(100px, 1.73fr); }
   .pos-nav-button b { font-size: 7px; }
   .footer-left-note { display: none; }
 }
@@ -180,3 +182,7 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .check-row input { width: auto !important; accent-color: #e3bb4b; }
 .edit-mod-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; }
 .footer-actions button { overflow: hidden; }
+
+.footer-left-note { display: none !important; }
+.footer-actions { width: 100%; }
+button { touch-action: manipulation; }
