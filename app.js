@@ -463,6 +463,10 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     const scenario = selectedScenario();
     const result = scoreOrder(scenario);
     const elapsed = state.currentScenarioStart ? Math.max(1,Math.round((Date.now()-state.currentScenarioStart)/1000)) : 0;
+    const targetMatch = scenario.time.match(/Target:\\s*(\\d+)\\s*sec/i);
+    const targetSeconds = targetMatch ? Number(targetMatch[1]) : null;
+    const speedStatus = targetSeconds === null ? "Practice pace" :
+      elapsed <= targetSeconds ? "Within target" : "Target missed by " + (elapsed - targetSeconds) + " sec";
     if (state.currentScenarioStart) {
       const previous = state.completed[scenario.id];
       state.completed[scenario.id] = {
@@ -484,6 +488,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       <div class="score-big">${result.score}<small>%</small></div>
       <p>${result.correct} of ${result.total} expected item/modifier checks matched.</p>
       <div class="result-row"><span>Time</span><strong>${formatTime(elapsed)}</strong></div>
+      <div class="result-row"><span>Speed target</span><strong>${speedStatus}</strong></div>
       <div class="result-row"><span>Order accuracy</span><strong>${result.score}%</strong></div>
       <div class="result-row"><span>Items entered</span><strong>${state.order.length} lines</strong></div>
       <p class="muted-copy">${result.feedback}</p>
