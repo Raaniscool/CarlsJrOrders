@@ -272,6 +272,12 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     });
     const grid = $("#modifierGrid");
     grid.innerHTML = "";
+    for (let i = 0; i < 8; i += 1) {
+      const blank = document.createElement("div");
+      blank.className = "modifier-blank";
+      blank.setAttribute("aria-hidden", "true");
+      grid.appendChild(blank);
+    }
     modifierNames.forEach(name => {
       const button = document.createElement("button");
       button.type = "button";
