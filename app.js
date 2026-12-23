@@ -35,22 +35,22 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     ["Kids Menu",6,3,"red","combo"],
     ["Big Hamburger",7,1,"purple","burger"],
     ["Big Cheeseburger",7,2,"purple","burger"],
-    ["Small Fry",8,1,"blue","side"],
-    ["Medium Fry",8,2,"blue","side"],
-    ["Large Fry",8,3,"blue","side"],
-    ["6 Pc Jalapeno Poppers",8,4,"gold","side"],
+    ["Small Fry",9,1,"blue","side"],
+    ["Medium Fry",9,2,"blue","side"],
+    ["Large Fry",9,3,"blue","side"],
+    ["6 Pc Jalapeno Poppers",9,4,"gold","side"],
     ["Dessert Menu",8,5,"red","dessert"],
-    ["Waffle Fries",9,1,"blue","side"],
-    ["Onion Rings",9,2,"blue","side"],
-    ["9 Pc Jalapeno Poppers",9,4,"gold","side"],
-    ["Small Beverage",10,1,"blue","drink"],
-    ["Medium Beverage",10,2,"blue","drink"],
-    ["Large Beverage",10,3,"blue","drink"],
-    ["Dasani Water",10,4,"blue","drink"],
-    ["Vanilla Shake",11,1,"blue","drink"],
-    ["Chocolate Shake",11,2,"blue","drink"],
-    ["Strawberry Shake",11,3,"blue","drink"],
-    ["Cookies n Cream Shake",11,4,"blue","drink"]
+    ["Waffle Fries",10,1,"blue","side"],
+    ["Onion Rings",10,2,"blue","side"],
+    ["9 Pc Jalapeno Poppers",10,4,"gold","side"],
+    ["Small Beverage",11,1,"blue","drink"],
+    ["Medium Beverage",11,2,"blue","drink"],
+    ["Large Beverage",11,3,"blue","drink"],
+    ["Dasani Water",11,4,"blue","drink"],
+    ["Vanilla Shake",12,1,"blue","drink"],
+    ["Chocolate Shake",12,2,"blue","drink"],
+    ["Strawberry Shake",12,3,"blue","drink"],
+    ["Cookies n Cream Shake",12,4,"blue","drink"]
   ];
 
   const menuByCategory = {
@@ -244,7 +244,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     grid.innerHTML = "";
     const byPosition = new Map();
     itemsForCurrentCategory().forEach(item => byPosition.set(item[1] + "-" + item[2], item));
-    for (let row=1; row<=11; row++) {
+    for (let row=1; row<=12; row++) {
       for (let col=1; col<=5; col++) {
         const item = byPosition.get(row + "-" + col);
         if (!item) {
@@ -272,7 +272,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     });
     const grid = $("#modifierGrid");
     grid.innerHTML = "";
-    for (let i = 0; i < 8; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       const blank = document.createElement("div");
       blank.className = "modifier-blank";
       blank.setAttribute("aria-hidden", "true");
@@ -522,6 +522,8 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     const types = ["Dine In - Online","Takeout","Drive Thru"];
     state.orderType = types[(types.indexOf(state.orderType)+1)%types.length];
     $("#orderTypeLabel").textContent = state.orderType;
+    const destination = $("#destinationLabel");
+    if (destination) destination.textContent = state.orderType === "Dine In - Online" ? "Dine In" : state.orderType;
     setMessage("Order type: " + state.orderType);
   }
   function showModal(title, body, actions=[]) {
@@ -549,6 +551,8 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       case "order-queue": showTab("orders"); break;
       case "order-type": cycleOrderType(); break;
       case "cycle-order-type": cycleOrderType(); break;
+      case "scroll-ticket-up": $("#ticketLines").scrollTop = 0; break;
+      case "scroll-ticket-down": $("#ticketLines").scrollTop = $("#ticketLines").scrollHeight || 0; break;
       case "future-orders": infoModal("Future Orders","Future-order scheduling is not part of this training prototype."); break;
       case "employees": infoModal("Employees","Employee management is excluded from the training simulator."); break;
       case "manager": infoModal("Manager","Manager functions are disabled in this practice simulator."); break;
