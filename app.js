@@ -144,7 +144,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     modifierMode: "",
     nextQuantity: 1,
     quantityArmed: false,
-    orderCounter: 1,
+    orderCounter: 0,
     currentScenarioStart: null,
     completed: readCompleted(),
     message: "Ready for order entry",
@@ -305,7 +305,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
         lines.appendChild(button);
       });
     }
-    $("#ticketNumber").textContent = "#" + String(state.orderCounter).padStart(3,"0");
+    $("#ticketNumber").textContent = "#" + String(Math.max(1,state.orderCounter)).padStart(3,"0");
     $("#orderTypeLabel").textContent = state.orderType;
     $("#subtotal").textContent = "$0.00";
     $("#tax").textContent = "$0.00";
@@ -342,7 +342,8 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       setMessage("Select an item in the order before adding modifiers.");
       return;
     }
-    if (!["burger","chicken","combo"].includes(line.type)) {
+    const isPreconfiguredMenuCombo = line.type === "combo" && !Array.isArray(line.parts);
+    if (!["burger","chicken"].includes(line.type) && !isPreconfiguredMenuCombo) {
       setMessage("Topping modifiers are only available for burgers, sandwiches, and chicken items.");
       return;
     }
@@ -471,7 +472,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }}
     ] : [
       {label:"Review orders",kind:"secondary",action:() => { closeModal(); showTab("orders"); }},
-      {label:"New order",kind:"primary",action:() => { closeModal(); state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.orderCounter++; state.orderSent=false; state.nextQuantity=1; state.quantityArmed=false; state.modifierMode=""; renderModifiers(); renderTicket(); setMessage("Ready for the next order."); showTab("register"); }}
+      {label:"New order",kind:"primary",action:() => { closeModal(); state.order=[]; state.selectedLineId=null; state.currentScenarioStart=null; state.orderSent=false; state.nextQuantity=1; state.quantityArmed=false; state.modifierMode=""; renderModifiers(); renderTicket(); setMessage("Ready for the next order."); showTab("register"); }}
     ];
     showModal("Order sent · " + result.score + "%", `
       <div class="score-big">${result.score}<small>%</small></div>
