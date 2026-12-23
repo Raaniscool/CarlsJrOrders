@@ -152,8 +152,12 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
   };
 
   function readCompleted() {
-    try { return JSON.parse(localStorage.getItem("cj-pos-completed") || "{}"); }
-    catch { return {}; }
+    try {
+      const stored = JSON.parse(localStorage.getItem("cj-pos-completed") || "{}");
+      return stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    } catch {
+      return {};
+    }
   }
   function persistCompleted() {
     try { localStorage.setItem("cj-pos-completed", JSON.stringify(state.completed)); } catch {}
@@ -191,7 +195,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       });
       list.appendChild(button);
     });
-    $("#queueCount").textContent = String(scenarios.length - Object.keys(state.completed).length).padStart(2,"0");
+    $("#queueCount").textContent = String(Math.max(0, scenarios.length - scenarios.filter(scenario => state.completed[scenario.id]).length)).padStart(2,"0");
     const scenario = selectedScenario();
     const completed = state.completed[scenario.id];
     $("#orderDetailContent").innerHTML = `
@@ -465,7 +469,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     const elapsed = state.currentScenarioStart ? Math.max(1,Math.round((Date.now()-state.currentScenarioStart)/1000)) : 0;
     const targetMatch = scenario.time.match(/Target:\s*(\d+)\s*sec/i);
     const targetSeconds = targetMatch ? Number(targetMatch[1]) : null;
-    const speedStatus = targetSeconds === null ? "Practice pace" :
+    const speedStatus = !state.currentScenarioStart ? "Practice pace" : targetSeconds === null ? "No speed target" :
       elapsed <= targetSeconds ? "Within target" : "Target missed by " + (elapsed - targetSeconds) + " sec";
     if (state.currentScenarioStart) {
       const previous = state.completed[scenario.id];
