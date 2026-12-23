@@ -89,6 +89,26 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     ]
   };
 
+
+  // Training submenus model the category-to-product navigation. Store menus vary.
+  const submenuItems = {
+    "Famous Star Menu": [["Famous Star","burger"],["Double Famous Star","burger"],["Famous Star with Cheese","burger"]],
+    "Western Bacon Menu": [["Western Bacon Cheeseburger","burger"],["Double Western Bacon Cheeseburger","burger"]],
+    "Big Carl Menu": [["Big Carl","burger"],["Double Big Carl","burger"]],
+    "Guacamole Bacon Menu": [["Guacamole Bacon Thickburger","burger"]],
+    "Spicy Western Menu": [["Spicy Western Bacon Cheeseburger","burger"]],
+    "HB Chicken Sandwich Menu": [["Hand-Breaded Chicken Sandwich","chicken"]],
+    "Jalapeno Thickburger Menu": [["Jalapeño Thickburger","burger"]],
+    "El Diablo Menu": [["El Diablo","burger"]],
+    "Sourdough Star Menu": [["Sourdough Star","burger"]],
+    "Cali XL Menu": [["Cali XL","burger"]],
+    "Fish Sandwich Menu": [["Fish Sandwich","chicken"]],
+    "Angus Steakhouse Menu": [["Angus Steakhouse Burger","burger"]],
+    "Dessert Menu": [["Chocolate Chip Cookie","dessert"]]
+  };
+  const categoryNames = new Set(Object.keys(submenuItems));
+  function isCategoryEntry(item) { return item[4] === "category" || categoryNames.has(item[0]); }
+
   const modifierNames = [
     "Deli Pickles","Tomato","Lettuce","Mayo","BBQ Sce",
     "Ketchup","Lettuce Wrap","Lrg Amer Ch","Plain","Modifiers"
@@ -136,6 +156,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
   const state = {
     tab: "orders",
     category: "lunch-dinner",
+    subcategory: null,
     mode: "guided",
     selectedScenario: scenarios[0].id,
     order: [],
@@ -211,6 +232,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
   function startSelectedOrder() {
     state.order = [];
     state.selectedLineId = null;
+    state.subcategory = null;
     state.orderCounter += 1;
     state.currentScenarioStart = Date.now();
     state.orderSent = false;
@@ -234,6 +256,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       } else if (!category.disabled) {
         button.addEventListener("click", () => {
           state.category = category.id;
+          state.subcategory = null;
           renderRegister();
         });
       }
@@ -241,34 +264,48 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     });
   }
   function itemsForCurrentCategory() {
+    if (state.subcategory) {
+      return (submenuItems[state.subcategory] || []).map(([name,type],index) =>
+        [name, Math.floor(index/4)+1, (index%4)+1, type === "chicken" ? "red" : type === "burger" ? "gold" : "blue", type]
+      );
+    }
     return state.category === "lunch-dinner" ? mainItems : (menuByCategory[state.category] || mainItems);
   }
   function renderMenu() {
     const grid = $("#menuGrid");
     grid.innerHTML = "";
-    const byPosition = new Map();
-    itemsForCurrentCategory().forEach(item => byPosition.set(item[1] + "-" + item[2], item));
-    for (let row=1; row<=12; row++) {
-      for (let col=1; col<=5; col++) {
-        const item = byPosition.get(row + "-" + col);
-        if (!item) {
-          const blank = document.createElement("div");
-          blank.className = "menu-tile blank";
-          blank.setAttribute("aria-hidden", "true");
-          grid.appendChild(blank);
-          continue;
-        }
-        const [name, itemRow, itemCol, tone, type] = item;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "menu-tile " + tone;
-        button.textContent = name;
-        button.style.gridRow = String(itemRow);
-        button.style.gridColumn = String(itemCol);
-        button.addEventListener("click", () => addItem(name, type));
-        grid.appendChild(button);
-      }
+    grid.classList.toggle("submenu-open", Boolean(state.subcategory));
+    if (state.subcategory) {
+      const back = document.createElement("button");
+      back.type = "button";
+      back.className = "menu-tile menu-back";
+      back.textContent = "‹ Back to categories";
+      back.addEventListener("click", () => { state.subcategory = null; renderRegister(); });
+      grid.appendChild(back);
+      const heading = document.createElement("div");
+      heading.className = "menu-section-title";
+      heading.textContent = state.subcategory;
+      grid.appendChild(heading);
     }
+    itemsForCurrentCategory().forEach(item => {
+      const [name, row, column, tone, type] = item;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "menu-tile " + tone + (isCategoryEntry(item) ? " menu-category-tile" : "");
+      button.textContent = name;
+      if (isCategoryEntry(item)) {
+        button.setAttribute("aria-haspopup", "true");
+        button.addEventListener("click", () => {
+          if (!submenuItems[name]) { setMessage("This category's product list has not been configured yet."); return; }
+          state.subcategory = name;
+          renderRegister();
+          setMessage("Opened " + name);
+        });
+      } else {
+        button.addEventListener("click", () => addItem(name, type));
+      }
+      grid.appendChild(button);
+    });
   }
   function renderModifiers() {
     $$("#modifierModes button").forEach(button => {
@@ -504,6 +541,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     state.selectedScenario = scenarios[(currentIndex + 1) % scenarios.length].id;
     state.order = [];
     state.selectedLineId = null;
+    state.subcategory = null;
     state.orderCounter++;
     state.currentScenarioStart = Date.now();
     state.orderSent = false;
