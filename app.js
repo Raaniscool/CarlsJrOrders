@@ -455,7 +455,7 @@
     const used = new Set();
     let correct = 0;
     expected.forEach(wanted => {
-      const index = actual.findIndex((got,i) => !used.has(i) && got.name === wanted.name && wanted.modifiers.every(mod => got.modifiers.includes(mod)));
+      const wantedMods = [...wanted.modifiers].sort().join("|");\n      const index = actual.findIndex((got,i) => !used.has(i) && got.name === wanted.name && [...got.modifiers].sort().join("|") === wantedMods);
       if (index >= 0) { used.add(index); correct++; }
     });
     const total = Math.max(expected.length,actual.length);
