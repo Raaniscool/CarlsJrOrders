@@ -463,7 +463,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
     const scenario = selectedScenario();
     const result = scoreOrder(scenario);
     const elapsed = state.currentScenarioStart ? Math.max(1,Math.round((Date.now()-state.currentScenarioStart)/1000)) : 0;
-    const targetMatch = scenario.time.match(/Target:\\s*(\\d+)\\s*sec/i);
+    const targetMatch = scenario.time.match(/Target:\s*(\d+)\s*sec/i);
     const targetSeconds = targetMatch ? Number(targetMatch[1]) : null;
     const speedStatus = targetSeconds === null ? "Practice pace" :
       elapsed <= targetSeconds ? "Within target" : "Target missed by " + (elapsed - targetSeconds) + " sec";
