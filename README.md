@@ -18,7 +18,7 @@ A landscape-first cashier practice simulator for learning the PAR-style register
 
 ## Run locally
 
-No build step or dependency install is needed for this prototype.
+No dependency install is needed to open the web prototype. The automated regression tests use Node.js.
 
 1. Clone the repository.
 2. Open `index.html` in a modern browser, or run a local static server from the repository folder:
@@ -27,6 +27,8 @@ No build step or dependency install is needed for this prototype.
    ```
 3. Visit `http://localhost:4173`.
 4. Use landscape orientation. The register intentionally asks mobile users to rotate their device if opened in portrait.
+
+Run the order-engine regression tests with `npm test`.
 
 ## Fidelity notes
 
@@ -38,7 +40,7 @@ The national Carl's Jr. menu is used only as a secondary reference. Local regist
 
 - Store prices and tax are intentionally not fabricated; the first prototype displays $0.00 and marks prices as unconfigured.
 - Some controls visible on the real register (employee/manager, gift-card, OCB, split, future-order functions) are represented by safe training placeholders.
-- The exact visual appearance and touch sizing still need to be checked on an actual landscape iPhone; the current checks cover JavaScript parsing and initial rendering against a lightweight DOM mock.
+- The exact visual appearance and touch sizing still need to be checked on an actual landscape iPhone. Static layout checks and the order-engine tests are being added; a desktop browser rendering pass is still outstanding.
 - Modifier defaults for every burger and sandwich still need store-specific verification.
 - The web prototype is not yet packaged as an iOS app. Landscape orientation will be locked in the native iOS wrapper during the IPA milestone. iOS installation will require a compatible signing/sideloading workflow.
 
@@ -50,14 +52,13 @@ The national Carl's Jr. menu is used only as a secondary reference. Local regist
 4. Improve the PAR order-entry behavior and training scenarios.
 5. Add the iOS wrapper, landscape orientation configuration, app icon, and sideloadable build.
 
-## iOS / IPA packaging
+## iOS preparation (not built yet)
 
-The repository includes a Capacitor 9 wrapper setup:
+Capacitor configuration and landscape-orientation setup are present for a later iOS milestone:
 
 - `npm install` installs the pinned Capacitor dependencies.
 - `npm run build` copies the web app into `www/`.
-- `npx cap add ios` creates the native iOS project.
-- `scripts/set-ios-landscape.py` limits supported iPhone and iPad orientations to landscape.
-- `.github/workflows/build-unsigned-ipa.yml` builds and uploads an unsigned IPA artifact on relevant pushes to `main`, or when manually dispatched from GitHub Actions.
+- `npm run ios:add` prepares a native iOS project.
+- `scripts/set-ios-landscape.py` configures supported iPhone and iPad orientations for landscape.
 
-The workflow uses Node 24 and Xcode 27. The resulting IPA is unsigned; it still needs to be signed by a compatible sideloading tool or an Apple signing setup before iOS will install it. No real payment or register-system connection is included.
+There is currently **no active IPA build workflow**. IPA packaging is intentionally paused until the prototype passes UI and workflow testing. No real payment or register-system connection is included.
