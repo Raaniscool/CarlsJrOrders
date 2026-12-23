@@ -559,7 +559,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
       case "logout": showTab("orders"); break;
       case "repeat": repeatLine(); break;
       case "delete": deleteLine(); break;
-      case "print": infoModal("Training receipt", buildReceiptText()); break;
+      case "print": showModal("Training receipt", buildReceiptText(), [{label:"Close",kind:"primary",action:closeModal}]); break;
       case "quantity": quantityDialog(); break;
       case "promo": infoModal("Promotions","Promotional pricing is not configured for this store yet."); break;
       case "edit": {
@@ -593,7 +593,7 @@ import { scoreOrder as calculateOrderScore } from "./simulator/order-engine.js";
   function escapeAttr(value) { return escapeHtml(value).replace(/"/g,"&quot;"); }
 
   $$(".app-tab").forEach(button => button.addEventListener("click", () => showTab(button.dataset.tab)));
-  $$(".pos-nav-button, .footer-actions button").forEach(button => button.addEventListener("click", () => handleAction(button.dataset.action)));
+  $(".pos-nav-button, .footer-actions button, .ticket-scroll-controls button").forEach(button => button.addEventListener("click", () => handleAction(button.dataset.action)));
   $$("#modifierModes button").forEach(button => button.addEventListener("click", () => {
     state.modifierMode = state.modifierMode === button.dataset.modifierMode ? "" : button.dataset.modifierMode;
     renderModifiers();
