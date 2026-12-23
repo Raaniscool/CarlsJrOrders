@@ -1,0 +1,79 @@
+name: Build Carl's Jr. Orders iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'styles.css'
+      - 'app.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/ios-ipa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Check out private app repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run app tests
+        run: npm test
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Generate Capacitor iOS project
+        run: |
+          if [ ! -d "ios/App/App.xcodeproj" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/CarlsJrOrdersBuild" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          APP_PATH="$RUNNER_TEMP/CarlsJrOrdersBuild/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP_PATH"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$APP_PATH/Info.plist"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/App.app"
+          cd "$RUNNER_TEMP/ipa"
+          ditto -c -k --sequesterRsrc --keepParent Payload "$GITHUB_WORKSPACE/CarlsJrOrders-unsigned.ipa"
+          unzip -l "$GITHUB_WORKSPACE/CarlsJrOrders-unsigned.ipa"
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarlsJrOrders-unsigned-IPA
+          path: CarlsJrOrders-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
