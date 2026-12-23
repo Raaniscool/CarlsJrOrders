@@ -1,0 +1,8 @@
+{
+  "appId": "com.raaniscool.carlsjrorders",
+  "appName": "CarlsJrOrders",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
