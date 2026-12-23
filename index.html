@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172238">
+  <meta name="description" content="A Carl's Jr. cashier practice simulator using a PAR-inspired register layout.">
+  <title>Carl's Jr. Orders | POS Trainer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="rotate-notice" id="rotateNotice">
+    <div class="rotate-card">
+      <span class="rotate-icon">↻</span>
+      <h1>Rotate your device</h1>
+      <p>This register is designed for landscape use, like the real PAR terminal.</p>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">CJ</div>
+        <div class="brand-copy"><strong>CARL'S JR.</strong><span>ORDER TRAINER</span></div>
+      </div>
+      <nav class="app-tabs" aria-label="Main sections">
+        <button class="app-tab active" data-tab="orders" type="button"><span>▤</span> Orders</button>
+        <button class="app-tab" data-tab="register" type="button"><span>▦</span> Register</button>
+      </nav>
+      <div class="header-status"><span class="status-dot"></span><span id="headerStatus">Training session</span></div>
+    </header>
+
+    <main>
+      <section class="page active" id="ordersPage" aria-label="Practice orders">
+        <div class="orders-layout">
+          <aside class="orders-sidebar">
+            <div class="section-heading"><div><span class="eyebrow">TRAINING CENTER</span><h1>Orders</h1></div><span class="count-pill" id="queueCount">05</span></div>
+            <div class="mode-switch">
+              <button class="mode-button active" data-mode="guided" type="button">Guided</button>
+              <button class="mode-button" data-mode="rush" type="button">Rush hour</button>
+            </div>
+            <div class="scenario-list" id="scenarioList"></div>
+          </aside>
+          <section class="order-detail">
+            <div class="detail-topline"><span class="eyebrow">SELECTED CUSTOMER</span><span class="training-tag">SIMULATION ONLY</span></div>
+            <div id="orderDetailContent" class="order-detail-content"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page register-page" id="registerPage" aria-label="PAR-style order register">
+        <div class="pos-frame">
+          <div class="pos-topbar">
+            <button class="pos-nav-button" data-action="send-new" type="button"><span>⚑</span><b>Send/New</b></button>
+            <button class="pos-nav-button" data-action="order-queue" type="button"><span>▣</span><b>Order Queue</b></button>
+            <button class="pos-nav-button" data-action="order-type" type="button"><span>♟</span><b>Order Type</b></button>
+            <button class="pos-nav-button" data-action="future-orders" type="button"><span>▦</span><b>Future Orders</b></button>
+            <button class="pos-nav-button" data-action="employees" type="button"><span>♟♟</span><b>Employees</b></button>
+            <button class="pos-nav-button" data-action="manager" type="button"><span>♙</span><b>Manager</b></button>
+            <button class="pos-nav-button logout" data-action="logout" type="button"><span>⇥</span><b>Log Out</b></button>
+          </div>
+
+          <div class="pos-main">
+            <section class="ticket-panel">
+              <div class="ticket-title">
+                <div class="order-type-line"><button data-action="cycle-order-type" type="button">‹</button><strong id="orderTypeLabel">Dine In - Online</strong><button data-action="cycle-order-type" type="button">›</button></div>
+                <div class="ticket-subtitle">New Order <span id="ticketNumber">#001</span></div>
+              </div>
+              <div class="ticket-lines" id="ticketLines" aria-live="polite"></div>
+              <div class="ticket-totals">
+                <div><span>Subtotal:</span><b id="subtotal">$0.00</b></div>
+                <div><span>Tax:</span><b id="tax">$0.00</b></div>
+                <div><span>Total:</span><b id="total">$0.00</b></div>
+                <div class="balance"><span>Balance Due:</span><b id="balance">$0.00</b></div>
+                <small id="priceNotice">Training prices not configured</small>
+              </div>
+            </section>
+
+            <nav class="category-rail" id="categoryRail" aria-label="Menu categories"></nav>
+
+            <section class="menu-area">
+              <div class="menu-grid" id="menuGrid" aria-label="Menu items"></div>
+            </section>
+
+            <aside class="modifier-panel">
+              <div class="modifier-modes" id="modifierModes">
+                <button data-modifier-mode="Extra" type="button">Extra</button>
+                <button data-modifier-mode="Light" type="button">Light</button>
+                <button data-modifier-mode="Only" type="button">Only</button>
+              </div>
+              <div class="modifier-grid" id="modifierGrid"></div>
+            </aside>
+          </div>
+
+          <footer class="pos-footer">
+            <div class="footer-left-note"><span class="mini-logo">PAR</span><span id="registerMessage">Ready for order entry</span></div>
+            <div class="footer-actions">
+              <button data-action="repeat" type="button"><span>↻</span><b>Repeat</b></button>
+              <button data-action="delete" type="button"><span>▤</span><b>Delete</b></button>
+              <button data-action="print" type="button"><span>▧</span><b>Print</b></button>
+              <button data-action="quantity" type="button"><span>＃</span><b>Quantity</b></button>
+              <button data-action="promo" type="button"><span>%</span><b>Promo</b></button>
+              <button data-action="edit" type="button"><span>✎</span><b>Edit Order</b></button>
+              <button data-action="split" type="button"><span>▥</span><b>Split</b></button>
+              <button data-action="cancel" type="button"><span>⊗</span><b>Cancel</b></button>
+              <button data-action="vehicle" type="button"><span>▱</span><b>Vehicle Info</b></button>
+              <button data-action="total" class="total-action" type="button"><span>$</span><b>Total</b></button>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><h2 id="modalTitle">Register</h2><button id="modalClose" type="button" aria-label="Close">×</button></div>
+      <div id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
