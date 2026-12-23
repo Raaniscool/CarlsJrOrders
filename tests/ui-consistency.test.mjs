@@ -107,3 +107,18 @@ test("Capacitor build includes every local module imported by the app", () => {
     assert.ok(buildScript.includes('resolve(output, "simulator")'));
   });
 });
+
+test("category tiles navigate into product submenus and provide a back action", () => {
+  assert.ok(app.includes("const submenuItems = {"));
+  assert.ok(app.includes("state.subcategory = name;"));
+  assert.ok(app.includes('button.textContent = "‹ Back to categories";'));
+  assert.ok(app.includes('button.addEventListener("click", () => addItem(name, type));'));
+});
+test("category selection resets the nested menu", () => {
+  assert.ok(app.includes("state.category = category.id;\n          state.subcategory = null;"));
+});
+test("landscape menu tiles and footer controls remain readable", () => {
+  assert.ok(css.includes("overflow-x: auto"));
+  assert.match(css, /font-size: clamp\(10px, 1\.25vw, 14px\)/);
+  assert.ok(css.includes("grid-template-columns: repeat(3, minmax(0,1fr))"));
+});
